@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>StoreHub — All Online Stores</title>
+<meta name="description" content="Browse Flipkart, Amazon, Messeo and more — unified store explorer with ads & offers. Pure HTML + CSS UI." />
+
+<style>
+/* ========================
+   Variables & Base Setup
+   ======================== */
+:root{
+  --bg-1: linear-gradient(135deg,#0f172a 0%, #0b1220 50%, #0f1b2b 100%);
+  --card-bg: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  --accent: #00d4ff;
+  --accent-2: #7c4dff;
+  --glass: rgba(255,255,255,0.04);
+  --muted: rgba(255,255,255,0.65);
+  --glass-strong: rgba(255,255,255,0.06);
+  --radius: 14px;
+  --shadow-1: 0 6px 20px rgba(2,6,23,0.6);
+  --glass-border: rgba(255,255,255,0.06);
+  --store-card-h: 220px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: var(--bg-1);
+  color: #eef6ff;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.4;
+  padding:28px;
+  display:flex;
+  justify-content:center;
+}
+
+/* Container */
+.app{
+  width:1200px;
+  max-width:calc(100% - 40px);
+}
+
+/* Header */
+.header{
+  display:flex;
+  gap:18px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+.brand{
+  display:flex;
+  gap:14px;
+  align-items:center;
+}
+.logo{
+  width:56px;
+  height:56px;
+  border-radius:12px;
+  background:conic-gradient(from 180deg at 50% 50%, var(--accent), var(--accent-2));
+  display:grid;
+  place-items:center;
+  box-shadow: 0 6px 20px rgba(124,77,255,0.18), inset 0 -6px 18px rgba(0,0,0,0.25);
+  transform: translateZ(0);
+  cursor:pointer;
+}
+.logo svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,0.45));}
+.title{
+  font-weight:700;
+  letter-spacing:0.2px;
+  font-size:20px;
+}
+.subtitle{
+  font-size:13px;
+  color:var(--muted);
+  margin-top:2px;
+}
+
+/* Controls: search + chips + ads button */
+.controls{
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+/* Search box */
+.search{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  padding:10px 12px;
+  border-radius:12px;
+  width:420px;
+  box-shadow: var(--shadow-1);
+}
+.search input{
+  background:transparent;
+  border:0;
+  outline:none;
+  color: #fff;
+  font-size:15px;
+  width:100%;
+}
+.search .kbd{
+  font-size:12px;
+  padding:6px 8px;
+  background:rgba(255,255,255,0.03);
+  border-radius:8px;
+  color:var(--muted);
+  border:1px solid rgba(255,255,255,0.02);
+}
+
+/* Ad button (opens CSS modal) */
+.btn{
+  background: linear-gradient(90deg,var(--accent),var(--accent-2));
+  color:#021025;
+  padding:10px 14px;
+  border-radius:12px;
+  font-weight:600;
+  cursor:pointer;
+  border: none;
+  box-shadow: 0 8px 30px rgba(12,40,80,0.45);
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+}
+.btn:active{transform: translateY(1px) scale(0.998)}
+.btn .dot{
+  width:10px;height:10px;border-radius:50%;
+  background:rgba(255,255,255,0.95);
+  box-shadow: 0 4px 8px rgba(124,77,255,0.22);
+}
+
+/* ======================
+   Filter chips area
+   ====================== */
+.filters{
+  display:flex;
+  gap:10px;
+  margin:18px 0 22px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.chip{
+  padding:8px 12px;
+  border-radius:999px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid rgba(255,255,255,0.03);
+  color:var(--muted);
+  font-weight:600;
+  cursor:pointer;
+  transition: all 220ms cubic-bezier(.2,.9,.2,1);
+}
+.chip:hover{transform: translateY(-4px) scale(1.02); color: white; box-shadow: 0 8px 30px rgba(0,0,0,0.6)}
+.chip.active{
+  background: linear-gradient(90deg, rgba(0,212,255,0.12), rgba(124,77,255,0.12));
+  color: #fff;
+  border-color: rgba(124,77,255,0.18);
+}
+
+/* ======================
+   Grid of store cards
+   ====================== */
+.grid{
+  display:grid;
+  grid-template-columns: repeat(3,1fr);
+  gap:18px;
+}
+
+/* Store card */
+.store{
+  height: var(--store-card-h);
+  border-radius: var(--radius);
+  padding:16px;
+  position:relative;
+  overflow:hidden;
+  background: var(--card-bg);
+  border: 1px solid rgba(255,255,255,0.03);
+  box-shadow: var(--shadow-1);
+  transition: transform 330ms cubic-bezier(.2,.9,.2,1), box-shadow 330ms;
+  cursor: pointer;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.store:hover{
+  transform: translateY(-10px) scale(1.012);
+  box-shadow: 0 24px 60px rgba(2,6,23,0.75);
+}
+.store .top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:flex-start;
+}
+.store .logo-wrap{
+  min-width:78px;
+  min-height:78px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  border:1px solid rgba(255,255,255,0.02);
+  backdrop-filter: blur(4px);
+  transform: translateZ(0);
+}
+.store .logo-wrap img{width:64px;height:64px;object-fit:contain}
+
+/* Title & meta */
+.store h3{
+  margin:0;
+  font-size:18px;
+  letter-spacing:0.2px;
+}
+.store p.desc{
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* Offer pill / badge */
+.badge{
+  position:absolute;
+  right:12px;
+  top:12px;
+  background: linear-gradient(90deg,#ff9a3c,#ff5a77);
+  padding:8px 12px;
+  border-radius:999px;
+  font-weight:700;
+  font-size:13px;
+  color:#021025;
+  transform: rotate(0deg);
+  box-shadow: 0 8px 30px rgba(255,92,112,0.14);
+}
+
+/* Decorative background image / shimmer */
+.store::after{
+  content:"";
+  position:absolute;
+  inset:auto 0 0 -15%;
+  height:70%;
+  background-image: radial-gradient(circle at 30% 10%, rgba(124,77,255,0.06), transparent 10%),
+                    radial-gradient(circle at 80% 60%, rgba(0,212,255,0.04), transparent 12%);
+  pointer-events:none;
+  transform: skewY(-4deg);
+}
+
+/* Action row */
+.actions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  margin-top:10px;
+}
+.link{
+  padding:10px 12px;
+  border-radius:10px;
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.04);
+  color:var(--muted);
+  font-weight:700;
+  cursor:pointer;
+  transition: all 200ms;
+}
+.link:hover{background: rgba(255,255,255,0.02); color: white; transform: translateY(-3px)}
+.visit{background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#021025; border: none}
+.small{
+  font-size:13px;padding:8px 10px;border-radius:9px;
+}
+
+/* ======================
+   Large featured strip
+   ====================== */
+.featured{
+  margin:26px 0;
+  border-radius:16px;
+  padding:18px;
+  overflow:hidden;
+  display:flex;
+  gap:18px;
+  align-items:center;
+  background: linear-gradient(90deg, rgba(124,77,255,0.06), rgba(0,212,255,0.03));
+  border:1px solid rgba(255,255,255,0.03);
+  box-shadow: 0 12px 40px rgba(2,6,23,0.7);
+}
+.featured .left{
+  flex:1;
+}
+.featured h2{margin:0 0 6px 0; font-size:20px;}
+.featured p{margin:0;color:var(--muted)}
+.featured .image{
+  width:220px;height:120px;border-radius:12px;background:
+    linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.12));
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,0.02);
+  overflow:hidden;
+}
+
+/* ======================
+   Ads modal (CSS-only)
+   ====================== */
+/* Hidden checkbox */
+#ad-toggle{display:none}
+/* Modal backdrop */
+.ad-modal{
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  z-index:80;
+  pointer-events:none;
+  opacity:0;
+  transition: opacity 300ms ease;
+}
+#ad-toggle:checked + .ad-modal{
+  pointer-events:auto;
+  opacity:1;
+}
+.ad-panel{
+  width:920px;
+  max-width:calc(100% - 40px);
+  border-radius:16px;
+  background: linear-gradient(180deg, rgba(10,18,28,0.98), rgba(6,12,20,0.98));
+  border:1px solid rgba(255,255,255,0.03);
+  padding:20px;
+  box-shadow: 0 30px 100px rgba(2,6,23,0.85);
+  transform: translateY(12px);
+}
+#ad-toggle:checked + .ad-modal .ad-panel{ transform: translateY(0); }
+
+/* Ads layout inside panel */
+.ad-grid{
+  display:grid;
+  grid-template-columns: 2fr 1fr;
+  gap:16px;
+}
+.ad-left{
+  border-radius:12px;
+  padding:12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border:1px solid rgba(255,255,255,0.02);
+  min-height:220px;
+}
+.ad-right{
+  padding:12px;border-radius:12px;background:var(--glass-strong);border:1px solid rgba(255,255,255,0.02);
+}
+
+/* Ads cards */
+.ad-card{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:12px;border-radius:12px;
+  background: linear-gradient(90deg, rgba(0,212,255,0.04), rgba(124,77,255,0.03));
+  margin-bottom:12px;
+  border:1px solid rgba(255,255,255,0.02);
+}
+.ad-card .thumb{width:80px;height:60px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,0.03)}
+.ad-card strong{display:block}
+
+/* Close button */
+.ad-close{
+  background:transparent;border:0;color:var(--muted);font-weight:700;
+  float:right; cursor:pointer; font-size:14px;
+}
+
+/* ======================
+   Footer
+   ====================== */
+.footer{
+  margin-top:26px;
+  color:var(--muted);
+  font-size:13px;
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  align-items:center;
+}
+
+/* ======================
+   Tiny micro-animations
+   ====================== */
+.pulse {
+  animation: pulse 2.6s infinite;
+}
+@keyframes pulse{
+  0%{ transform:scale(1); opacity:1}
+  50%{ transform:scale(1.03); opacity:0.86}
+  100%{ transform:scale(1); opacity:1}
+}
+
+/* ======================
+   Responsive
+   ====================== */
+@media (max-width:1000px){
+  .grid{grid-template-columns: repeat(2,1fr)}
+  .search{width:260px}
+}
+@media (max-width:680px){
+  .header{flex-direction:column;align-items:flex-start;gap:12px}
+  .grid{grid-template-columns: 1fr}
+  .featured{flex-direction:column;align-items:flex-start}
+  .app{padding-bottom:120px}
+}
+</style>
+</head>
+<body>
+  <div class="app" role="main">
+    <!-- Header -->
+    <div class="header" aria-label="header">
+      <div class="brand">
+        <div class="logo" title="StoreHub">
+          <!-- tiny shop icon -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M3 7h18" stroke="#021025" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            <path d="M5 7l1.5-2.7A2 2 0 0 1 8.3 3h7.4a2 2 0 0 1 1.8 1.3L19 7" stroke="#021025" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="3" y="7" width="18" height="12" rx="2" fill="#021025" opacity="0.06"/>
+            <path d="M8 11h.01M12 11h.01M16 11h.01" stroke="#00FFF6" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="title">StoreHub</div>
+          <div class="subtitle">Explore multiple stores — offers &amp; ads in one place</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search" role="search" aria-label="search stores">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:0.9">
+            <path d="M21 21l-4.35-4.35" stroke="white" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="11" cy="11" r="6" stroke="white" stroke-opacity="0.9" stroke-width="1.6"/>
+          </svg>
+          <input type="search" placeholder="Search stores, offers, coupons..." />
+          <div class="kbd">⌘K</div>
+        </div>
+
+        <!-- Ad toggle (CSS modal) -->
+        <!-- Using hidden checkbox to control modal open/close -->
+        <label for="ad-toggle" class="btn" title="Open Ads & offers panel">
+          <span class="dot"></span>
+          Ads & Offers
+        </label>
+        <input type="checkbox" id="ad-toggle" />
+
+      </div>
+    </div>
+
+    <!-- Filter chips -->
+    <div class="filters" role="toolbar" aria-label="filters">
+      <div class="chip active">All</div>
+      <div class="chip">Top Offers</div>
+      <div class="chip">Electronics</div>
+      <div class="chip">Fashion</div>
+      <div class="chip">Grocery</div>
+      <div class="chip">Coupons</div>
+      <div class="chip">New</div>
+      <div class="chip">Local</div>
+    </div>
+
+    <!-- Featured strip -->
+    <div class="featured" role="region" aria-label="featured">
+      <div class="left">
+        <h2>Today's spotlight: Big Winter Sale</h2>
+        <p>Compare prices across stores and see where the best coupon is active. Ads panel shows live offers and ad placements.</p>
+        <div style="margin-top:12px">
+          <button class="link visit">Compare Now</button>
+          <button class="link small">Save Item</button>
+        </div>
+      </div>
+      <div class="image">
+        <!-- Decorative hero image using CSS background could be used; we keep it simple -->
+        <svg width="140" height="80" viewBox="0 0 140 80" aria-hidden>
+          <rect width="140" height="80" rx="8" fill="url(#g)"></rect>
+          <defs>
+            <linearGradient id="g" x1="0" x2="1">
+              <stop offset="0" stop-color="#7c4dff"/>
+              <stop offset="1" stop-color="#00d4ff"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Stores grid -->
+    <section class="grid" aria-label="stores list">
+      <!-- Card 1: Flipcart (Flipkart) -->
+      <article class="store" role="article" tabindex="0" aria-labelledby="s1">
+        <span class="badge pulse">UP TO 70% OFF</span>
+        <div class="top">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="logo-wrap" aria-hidden>
+              <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Flipkart_logo.png" alt="Flipkart logo" loading="lazy" />
+            </div>
+            <div>
+              <h3 id="s1">Flipkart</h3>
+              <p class="desc">Big marketplace — electronics, fashion, home & more.</p>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;color:var(--accent)">₹499 sale</div>
+            <div style="font-size:12px;color:var(--muted)">Fast delivery</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="link visit">Visit Store</button>
+          <button class="link">View Offers</button>
+          <button class="link small">Ad Slot</button>
+        </div>
+      </article>
+
+      <!-- Card 2: Amazon -->
+      <article class="store" role="article" tabindex="0" aria-labelledby="s2">
+        <span class="badge" style="background:linear-gradient(90deg,#ffd54a,#ff7043)">Save Extra</span>
+        <div class="top">
+          <a href="https://www.amazon.in"></a>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="logo-wrap">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon logo" loading="lazy" />
+            </div>
+            <div>
+              <h3 id="s2">Amazon</h3>
+              <p class="desc">Global marketplace — wide selection & fast shipping.</p>
+          
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;color:#ffd54a">Deal Price</div>
+            <div style="font-size:12px;color:var(--muted)">Prime & offers</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="link visit">Visit Store</button>
+          <a href="https://www.amazon.in"></a>
+          <button class="link">Coupons</button>
+          <button class="link small">Run Ad</button>
+        </div>
+      </article>
+
+      <!-- Card 3: Messo (example) -->
+      <article class="store" role="article" tabindex="0" aria-labelledby="s3">
+        <span class="badge" style="background:linear-gradient(90deg,#66ffb3,#00b894)">New</span>
+        <div class="top">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="logo-wrap">
+              <!-- placeholder logo -->
+              <img src="https://dummyimage.com/80x80/111827/ffffff&text=M" alt="Messo" loading="lazy"/>
+            </div>
+            <div>
+              <h3 id="s3">Messo</h3>
+              <p class="desc">Emerging marketplace — trending fashion & accessories.</p>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;color:var(--accent-2)">Flat 25% OFF</div>
+            <div style="font-size:12px;color:var(--muted)">Limited time</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="link visit">Visit Store</button>
+          <button class="link">Campaigns</button>
+          <button class="link small">Ad Slot</button>
+        </div>
+      </article>
+
+      <!-- Card 4 -->
+      <article class="store" role="article" tabindex="0" aria-labelledby="s4">
+        <span class="badge" style="background:linear-gradient(90deg,#ffd54a,#ff5a77)">HOT</span>
+        <div class="top">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="logo-wrap">
+              <img src="https://dummyimage.com/80x80/0f172a/00d4ff&text=E" alt="Example" loading="lazy"/>
+            </div>
+            <div>
+              <h3 id="s4">ElectroMart</h3>
+              <p class="desc">Top electronics and gadgets — compare prices instantly.</p>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;color:#fff">Price Watch</div>
+            <div style="font-size:12px;color:var(--muted)">Price drop alerts</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="link visit">Visit Store</button>
+          <button class="link">Price Compare</button>
+          <button class="link small">Advertise</button>
+        </div>
+      </article>
+
+      <!-- Card 5 -->
+      <article class="store" role="article" tabindex="0" aria-labelledby="s5">
+        <div class="top">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="logo-wrap">
+              <img src="https://dummyimage.com/80x80/021025/7c4dff&text=G" alt="Gmart" loading="lazy" />
+            </div>
+            <div>
+              <h3 id="s5">G-Mart</h3>
+              <p class="desc">Groceries, home essentials & quick delivery.</p>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;color:var(--accent)">Express</div>
+            <div style="font-size:12px;color:var(--muted)">Same-day</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="link visit">Visit Store</button>
+          <button class="link">Grocery Offers</button>
+          <button class="link small">Ad Slot</button>
+        </div>
+      </article>
+
+      <!-- Card 6 -->
+      <article class="store" role="article" tabindex="0" aria-labelledby="s6">
+        <div class="top">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="logo-wrap">
+              <img src="https://dummyimage.com/80x80/0b1220/ffffff&text=F" alt="Fashion" loading="lazy" />
+            </div>
+            <div>
+              <h3 id="s6">FashionLane</h3>
+              <p class="desc">Clothing & lifestyle — seasonal discounts.</p>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:800;color:#ff9a3c">Up to 60%</div>
+            <div style="font-size:12px;color:var(--muted)">New arrivals</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="link visit">Visit Store</button>
+          <button class="link">Style Deals</button>
+          <button class="link small">Run Ad</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div>© <strong>StoreHub</strong> — unify store browsing • Ads panel (CSS-only)</div>
+      <div>Made with ♥ • Ultra Pro Max UI</div>
+    </div>
+  </div>
+
+  <!-- Ads Modal (CSS only) -->
+  <div class="ad-modal" aria-hidden="true">
+    <div class="ad-panel" role="dialog" aria-modal="true" aria-label="Ads & Offers Panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div>
+          <h3 style="margin:0">Ads & Running Offers</h3>
+          <div style="color:var(--muted);font-size:13px;margin-top:2px">Preview ad placements, see active campaigns and quick links to run ads.</div>
+        </div>
+        <label for="ad-toggle" class="ad-close" title="Close">Close ✕</label>
+      </div>
+
+      <div class="ad-grid">
+        <div class="ad-left">
+          <div class="ad-card">
+            <div class="thumb"><img src="https://dummyimage.com/120x80/7c4dff/ffffff&text=AD1" alt="ad 1" style="width:100%;height:100%;object-fit:cover" /></div>
+            <div>
+              <strong>Flipkart — Winter Mega Sale</strong>
+              <div style="color:var(--muted);font-size:13px">Active: 12 Dec — 20 Dec • CTR target: 3.5%</div>
+            </div>
+          </div>
+
+          <div class="ad-card">
+            <div class="thumb"><img src="https://dummyimage.com/120x80/00d4ff/021025&text=AD2" alt="ad 2" style="width:100%;height:100%;object-fit:cover" /></div>
+            <div>
+              <strong>Amazon — Prime Flash Deals</strong>
+              <div style="color:var(--muted);font-size:13px">Active: 10 Dec — 14 Dec • Coupon: PRIME10</div>
+            </div>
+          </div>
+
+          <div class="ad-card">
+            <div class="thumb"><img src="https://dummyimage.com/120x80/ff9a3c/021025&text=AD3" alt="ad 3" style="width:100%;height:100%;object-fit:cover" /></div>
+            <div>
+              <strong>Messo — New User Offer</strong>
+              <div style="color:var(--muted);font-size:13px">Active: Ongoing • OFF25</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ad-right">
+          <h4 style="margin:0 0 8px 0">Quick actions</h4>
+
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn" style="justify-content:center">Create Campaign</button>
+            <button class="link" style="text-align:left">View Live Impressions</button>
+            <button class="link" style="text-align:left">Manage Placements</button>
+            <button class="link" style="text-align:left">Active Coupons</button>
+          </div>
+
+          <div style="margin-top:12px;color:var(--muted);font-size:13px">
+            Tip: Click any "Ad Slot" button on a store card to preview where your ad could appear.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- End Body -->
+</body>
+</html>
